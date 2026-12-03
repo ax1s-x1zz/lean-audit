@@ -113,6 +113,8 @@ of one research group. `examples/site-percolation-manifest.md` and
 `examples/divisor-graph-report.md` and `examples/divisor-graph-python-manifest.md`
 cover two more added after the first pass, and `examples/ang-axioms.md` is a real
 Lean run. `examples/drift-example.md` diffs the batch report across a release.
+`examples/build-example.md` is a `build` run against the one-module fixture that
+ships a `receipts/`.
 Together they report, among other things:
 
 - the group spans **three Lean toolchains** (4.33.0, 4.33.1, 4.35.0) and **five
