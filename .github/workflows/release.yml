@@ -5,9 +5,11 @@ name: release
 # cache, upload-artifact, download-artifact) plus the preinstalled `gh` CLI for
 # the release itself — no third-party release action.
 #
-# The macOS job is non-blocking (`continue-on-error`): this repository has no
-# macOS runner, so that job is cancelled within a second and must not stop the
-# Linux release. The release only needs `build-linux`.
+# Only the Linux target is built here: this repository has no macOS runner, so a
+# `macos-14` job is cancelled within a second and marks the whole run cancelled.
+# To add a macOS asset, add a `build-macos` job (target aarch64-apple-darwin)
+# that uploads an artifact, and list it in `publish`'s `download-artifact` step —
+# but only once a macOS runner is available.
 
 on:
   push:
@@ -56,47 +58,6 @@ jobs:
             ${{ steps.package.outputs.asset }}.sha256
           if-no-files-found: error
 
-  build-macos:
-    name: build aarch64-apple-darwin (best effort)
-    runs-on: macos-14
-    # No macOS runner is available for this repository; do not let that block
-    # the release. The step exists so a macOS asset is attached when a runner is.
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            target
-          key: cargo-release-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
-      - name: Build
-        run: cargo build --release --locked --target aarch64-apple-darwin
-      - name: Package
-        id: package
-        shell: bash
-        run: |
-          set -euo pipefail
-          asset="lean-audit-aarch64-apple-darwin"
-          cp target/aarch64-apple-darwin/release/lean-audit "$asset"
-          shasum -a 256 "$asset" > "$asset.sha256"
-          echo "asset=$asset" >> "$GITHUB_OUTPUT"
-          cat "$asset.sha256"
-      - name: Smoke test the binary
-        shell: bash
-        run: |
-          set -euo pipefail
-          ./${{ steps.package.outputs.asset }} --version
-          ./${{ steps.package.outputs.asset }} --help >/dev/null
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ${{ steps.package.outputs.asset }}
-          path: |
-            ${{ steps.package.outputs.asset }}
-            ${{ steps.package.outputs.asset }}.sha256
-          if-no-files-found: error
-
   publish:
     name: publish release
     needs: [build-linux]
@@ -122,4 +83,5 @@ jobs:
           gh release create "$tag" \
             --title "$tag" \
             --generate-notes \
-            dist/*
+            dist/* \
+            || gh release upload "$tag" dist/* --clobber
