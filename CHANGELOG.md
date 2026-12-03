@@ -5,6 +5,14 @@ All notable changes to `lean-audit`. Milestone names (M0–M6) refer to
 
 ## [Unreleased]
 
+### Added — a third real axiom run (`coth-sums-barnes-lean`)
+
+- `examples/coth-axioms.md`: `axioms` recomputes
+  `coth_fifth_power_barnes_integral` to exactly `propext, Classical.choice,
+  Quot.sound`, zero direct `sorry` users. The repository ships no `Audit.lean`, so
+  the head is named with `--heads`; the run needed the repository built, which was
+  done from the Mathlib cache (8710 jobs).
+
 ### Added — release workflow (tag → downloadable binary)
 
 - `.github/workflows/release.yml`: on a `v*` tag, build the release binary for

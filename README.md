@@ -145,6 +145,10 @@ Together they report, among other things:
   (`examples/divisor-graph-axioms.md`). That run needed the repository built
   first; on an 8 GB host the build was the bottleneck (hours), while the axiom
   check itself took 232 s.
+- `coth-sums-barnes-lean`'s head theorem `coth_fifth_power_barnes_integral`
+  recomputes to exactly the same three axioms, with zero direct `sorry` users
+  (`examples/coth-axioms.md`). This repository ships no `Audit.lean`, so the head
+  is named on the command line (`--heads`); the build used the Mathlib cache.
 
 `axioms` is exercised end to end against real Lean by
 `tests/lean.rs`, which builds `tests/fixtures/leanfix` — a project shaped like a
