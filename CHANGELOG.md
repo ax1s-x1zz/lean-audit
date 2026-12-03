@@ -5,6 +5,20 @@ All notable changes to `lean-audit`. Milestone names (M0–M6) refer to
 
 ## [Unreleased]
 
+### Added — release workflow (tag → downloadable binary)
+
+- `.github/workflows/release.yml`: on a `v*` tag, build the release binary for
+  `x86_64-unknown-linux-gnu`, write a `.sha256`, smoke-test `--version`/`--help`,
+  and attach both to the GitHub release with the preinstalled `gh` CLI. Only
+  first-party actions (checkout, cache, upload-artifact, download-artifact).
+- Only Linux is built: this repository has no macOS runner, so a `macos-14` job
+  is cancelled within a second and marks the whole run cancelled (observed on the
+  first `v0.1.0` attempt). The workflow notes how to re-add a macOS job.
+- `publish` runs only on a tag and falls back to `gh release upload --clobber`
+  when the release already exists, so a re-run is idempotent.
+- `v0.1.0` is published. Verified end to end: the downloaded asset's sha256
+  matches the published `.sha256`, and the binary runs (`--version`, `--help`).
+
 ### Added — M6: build + receipts re-computation (`build`)
 
 - `lean-audit build <repo>` runs `lake build`, parses the `[k/n] Built <module>
